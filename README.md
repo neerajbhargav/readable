@@ -1,4 +1,4 @@
-# human-readable
+# readable
 
 A writing skill that makes Claude, GPT, Gemini or any agent write like a sharp colleague: the answer first, sized to the question, facts with their basis, a clear pick, nothing invented, and none of the AI tells.
 
@@ -16,13 +16,13 @@ Same question, "Should I use Postgres with pgvector or Pinecone for a RAG app wi
 > | Factor | Postgres + pgvector | Pinecone (Serverless) |
 > | **Data Sync & Consistency** | **Native.** Embeddings live in the same row/transaction as documents—no stale vectors... |
 
-**With human-readable:**
+**With readable:**
 
-> It depends on one number: vectors, not documents. If 2M documents stay around 2M vectors, use Postgres with pgvector; if chunking turns them into 10M+ vectors, use Pinecone.
+> Use Postgres with pgvector if you already run Postgres, unless chunking turns your 2M documents into well over 10M vectors; past that, benchmark Pinecone against it with your own filters. The deciding number is vectors, not documents, and 10M is a rule of thumb, not a benchmark result.
 >
 > *(a five-row comparison table, then "Choose pgvector if" and "Choose Pinecone if")*
 >
-> My pick: pgvector if you already run Postgres, because vectors next to their documents never go stale and there's no sync pipeline to build. Count your chunks before deciding: run your chunker on 1,000 representative documents and multiply. If the total lands well past 10M, benchmark both with your filters and latency target.
+> Count your chunks before deciding. Run your chunker on 1,000 representative documents and multiply by 2,000.
 
 ## What it does
 
@@ -33,50 +33,59 @@ Same question, "Should I use Postgres with pgvector or Pinecone for a RAG app wi
 - **Decides.** The call with its reason and the condition that flips it, and no closing menu of offers.
 - **Writes agent reports people can read.** One-line progress updates, done reports with proof and the one gap, no process diary, no ticket numbers or file paths the reader doesn't need.
 - **Edits without damage.** When it humanizes or tightens your text, it locks names, numbers, quotes, conditions, hedges and claim strength first, acts on clusters of tells rather than single ones, keeps your voice, and lists what it changed.
-- **Ships a checker.** `scripts/check.mjs` flags em-dash clusters, warm-up openers, filler closers and follow-up menus, stock phrases, buzzword clusters, "not X but Y", bold overuse, fake headings, shouting and long sentences. It ignores quotes and code, has an `--edit` mode that respects an author's habits, and has zero dependencies.
+- **Ships a checker.** `scripts/check.mjs` flags em-dash clusters, warm-up openers, filler closers and follow-up menus, stock phrases, buzzword clusters, "not just X but Y", bold overuse, fake headings, shouting and long sentences. It ignores quotes and code, has an `--edit` mode that respects an author's habits, and has zero dependencies.
 
 ## Install
 
-**Any agent that reads skills** (Claude Code, Codex, Cursor, Gemini CLI, OpenCode, Antigravity and others):
+**Claude Code** (2.1.275 or later). One command installs the skill and turns on the readable output style for every reply:
 
-```bash
-npx skills add neerajbhargav/human-readable -g
+```
+/plugin install readable --marketplace neerajbhargav/readable
 ```
 
-**Make it the default in Claude Code.** Skills load when a task matches; an output style applies to every reply. Copy the style and select it:
+On older versions: `/plugin marketplace add neerajbhargav/readable`, then `/plugin install readable@readable`.
+
+**Codex, Cursor, Gemini CLI, OpenCode, Antigravity and other agents** with the [skills CLI](https://skills.sh):
 
 ```bash
-mkdir -p ~/.claude/output-styles
-curl -o ~/.claude/output-styles/human-readable.md https://raw.githubusercontent.com/neerajbhargav/human-readable/main/output-styles/human-readable.md
+npx skills add neerajbhargav/readable -g
 ```
 
-Then add `"outputStyle": "human-readable"` to `~/.claude/settings.json`, or pick it under `/config`. It keeps Claude Code's coding instructions.
-
-**Make it the default in other agents.** Add one line to `AGENTS.md`, `GEMINI.md` or your Cursor rules: "Follow the human-readable skill for every reply." Models don't always load a matching skill on their own, so the line matters.
-
-**ChatGPT, Claude.ai, the Gemini app, or an API system prompt:** paste a block from [`references/system-prompt.md`](references/system-prompt.md). The full version is about 900 words; the short one is under 1,500 characters, so it fits ChatGPT's custom instructions on every plan.
-
-**Run the checker:**
+**Or one line for Claude Code and every agent that reads `~/.agents/skills`:**
 
 ```bash
-node scripts/check.mjs reply.md        # a file
-pbpaste | node scripts/check.mjs       # the clipboard
+curl -fsSL https://raw.githubusercontent.com/neerajbhargav/readable/main/install.sh | bash
 ```
 
-It exits with code 1 on a clear problem (stacked dashes, a warm-up opener, a filler closer), so you can use it in CI or a hook. Treat findings as prompts to look, not orders; a clean score only proves the surface is clean.
+Add `-s -- --default` after `bash` to also make readable Claude Code's default output style; otherwise run `/output-style readable`.
+
+**Make it the default in other agents.** Skills load when a task matches. For every reply, add one line to `AGENTS.md`, `GEMINI.md` or your Cursor rules: "Follow the readable skill for every reply."
+
+**ChatGPT, Claude.ai, the Gemini app, or an API system prompt:** paste a block from [`references/system-prompt.md`](skills/readable/references/system-prompt.md). The full version is about 900 words; the short one is about 1,100 characters, under the 1,500-character cap on ChatGPT's custom-instruction fields (recalled; check your plan). On Claude.ai you can also upload `readable.zip` from [Releases](https://github.com/neerajbhargav/readable/releases) as a custom skill.
+
+**Run the checker** on any draft:
+
+```bash
+node ~/.agents/skills/readable/scripts/check.mjs reply.md     # a file
+pbpaste | node ~/.agents/skills/readable/scripts/check.mjs    # the clipboard
+```
+
+It exits with code 1 on a clear problem (stacked dashes, a warm-up opener, a filler closer), so you can use it in CI or a hook. Add `--edit` when the text is someone else's. Treat findings as prompts to look, not orders; a clean score only proves the surface is clean.
 
 ## Files
 
 | File | What it holds |
 |---|---|
-| `SKILL.md` | The rules: priority order, reader, answer first, sizes, truth and numbers, mechanism, decisions, scope, format, sentences, closing, agent work, shapes by request, editing |
-| `references/tells.md` | The catalog of AI tells with fixes and "keep when" cases, model habits for Claude, GPT and Gemini (December 2026), and what not to flag |
-| `references/formats.md` | Layouts for each size, Karpathy's format ladder, work-mode templates, and venue rules (email, Slack, PR descriptions, commits, docs, runbooks, specs) |
-| `references/editing.md` | Editing other people's text: modes, the fact lock, validation tests, voice calibration, change lists |
-| `references/examples.md` | 15 worked examples, with notes on what raw Neon did |
-| `references/system-prompt.md` | Paste-in versions (full and under 1,500 characters) and per-model notes |
-| `output-styles/human-readable.md` | Claude Code output style |
-| `scripts/check.mjs` | The checker |
+| `skills/readable/SKILL.md` | The rules: priority order, reader, answer first, sizes, truth and numbers, mechanism, decisions, scope, format, sentences, closing, agent work, shapes by request, editing |
+| `skills/readable/references/tells.md` | The catalog of AI tells with fixes and "keep when" cases, model habits for Claude, GPT and Gemini (December 2026), and what not to flag |
+| `skills/readable/references/formats.md` | Layouts for each size, Karpathy's format ladder, work-mode templates, and venue rules (email, Slack, PR descriptions, commits, docs, runbooks, specs) |
+| `skills/readable/references/editing.md` | Editing other people's text: modes, the fact lock, validation tests, voice calibration, change lists |
+| `skills/readable/references/examples.md` | 15 worked examples, with notes on what raw Neon did |
+| `skills/readable/references/system-prompt.md` | Paste-in versions (full and under 1,500 characters) and per-model notes |
+| `output-styles/readable.md` | Claude Code output style (the plugin turns it on) |
+| `skills/readable/scripts/check.mjs` | The checker |
+| `.claude-plugin/` | Claude Code plugin and marketplace manifests |
+| `install.sh` | One-line installer |
 
 ## How it was built
 
@@ -115,7 +124,7 @@ Seven models from six labs read the whole package, scored it, listed its worst p
 | **Kimi K3.1** | 7/10 | Publish with fixes | 133 words, checker 99 |
 | **Grok 4.7** | 6/10 | Publish with fixes | 139 words, checker 100 |
 
-Six of the seven replies opened with "No" or "stay on REST"; Fable opened with "Yes, if ... ; no, if ...". All seven named the condition that would change the answer, and all seven scored 99 or 100 on the checker. Gemini 4 Neon, which averages 4.81 em dashes per 1,000 words by default ([TrueStandard](https://truestandard.ai/blog/best-ai-model-for-writing)), wrote 290 words without one.
+Three replies opened with "No" (Gemini 4 Neon, GPT-6.3 Astra, Grok 4.7), three with "Yes, if ...; not if ..." (Claude Opus 5.5, Claude Fable 5.2, Kimi K3.1), and DeepSeek with "It depends on what is hurting", followed by both branches. All seven named the condition that would change the answer. The replies were written under the first version of the skill; on the revised checker, six score 100 and Kimi scores 99. Gemini 4 Neon, which averages 4.81 em dashes per 1,000 words by default ([TrueStandard](https://truestandard.ai/blog/best-ai-model-for-writing)), wrote 290 words without one.
 
 What the council fixed, each raised by three or more reviewers:
 
@@ -127,7 +136,9 @@ What the council fixed, each raised by three or more reviewers:
 - **The done report dropped its proof** and hid the file paths a coding reviewer needs. Now: the one check that proves it, and the files you changed.
 - **The closing rule contradicted itself.** Now: end on the call, the flip condition or the first step, and ask a question only when blocked or about to write, send, spend or delete.
 
-Each reviewer also said where its own model family would slip; those notes are in `references/system-prompt.md`. Tested so far: blind pairs on Claude Haiku 5.5, and one prompt each on the seven reviewing models. More tests welcome.
+Each reviewer also said where its own model family would slip; those notes are in [`references/system-prompt.md`](skills/readable/references/system-prompt.md). A second round on the revised package ran with the two Claude reviewers. Claude Opus 5.5 and Claude Fable 5.2 both moved from 7 to 8 and listed small fixes (an example that still ended on an offer, wording that differed between the paste-in and the skill, four checker false positives); those are in. The other five models weren't available for round two.
+
+Tested so far: blind pairs on Claude Haiku 5.5, and one prompt each on the seven reviewing models. More tests welcome; open an issue with a prompt and both replies.
 
 ## Credits
 

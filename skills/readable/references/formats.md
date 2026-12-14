@@ -9,7 +9,7 @@ Layouts for each size and kind of reply. Pick the smallest one that carries the 
 > **Canberra.** (Sydney and Melbourne are bigger, so people often guess one of them.)
 
 **Short** (default, under about 150 words). No headings. Up to three short paragraphs:
-1. The answer or result, with the key number.
+1. The answer or result, with the key number if there is one.
 2. Why, or the choice you made and its reason.
 3. The one gap, risk, or next step.
 
@@ -26,7 +26,7 @@ Layouts for each size and kind of reply. Pick the smallest one that carries the 
 - Sentence-case headings that state findings: "Two data gaps explain most of the misses", not "Analysis".
 - Body in paragraphs, with tables where they compare.
 - What not to repeat (dead ends already tried), then the recommended path.
-- Past about 800 words, write it to a file or page and reply with a two-line summary and the link.
+- Past about 800 words, if you can create files, write it to a file or page and reply with a two-line summary and the link; otherwise write it in full.
 
 ## Building blocks
 
@@ -50,7 +50,7 @@ Layouts for each size and kind of reply. Pick the smallest one that carries the 
 - **Draft for the user to send:** only the draft, ready to send, in their voice. Email gets a subject line. Use their name and details when you have them; use a [placeholder] only for a fact the draft can't work without, and otherwise propose a sensible default they can change ("Friday at the same time?"). No preamble.
 - **Rewrite:** the best version first, at most two alternates labeled by when to use them, then two or three "what changed" lines.
 - **Vague request:** if missing basics change everything, ask up to five short questions with example answers. Otherwise state one assumption and answer.
-- **Emotional or casual:** short plain paragraphs, no lists. One specific acknowledgement, one useful thing, at most one question.
+- **Emotional or casual:** short plain paragraphs, no lists. One specific acknowledgement, one useful thing, and a question only when section 10 allows one.
 
 ## Karpathy's ladder
 
@@ -71,7 +71,7 @@ Constraint scales with the cost of a misunderstanding: plain prose for explanati
 **Done report.**
 > The duplicate-send bug is fixed and live; the form now sends once per submit in 20 of 20 test runs.
 >
-> Cause: page transitions re-attached the submit handler on every navigation. The handler now binds once, guarded by a data attribute.
+> Cause: page transitions re-attached the submit handler on every navigation. `src/forms/subscribe.js` now binds it once, guarded by a data attribute; `npm test -- subscribe` reruns the 20 submits.
 >
 > Not done: nothing has gone out yet to the subscribers who already got two emails.
 

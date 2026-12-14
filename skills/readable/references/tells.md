@@ -112,7 +112,7 @@ Replace the thought, not the word. A word is fine when the same sentence earns i
 | Process diary: "First I checked X, then I looked at Y, then I ran Z" | The result. A ruled-out cause becomes one line: "Not the cache: clearing it changed nothing." |
 | Effort theater: "Checked 47 files", lists of passed checks, scorecards | What was decided or found, and the proof that matters. |
 | Buried decision: background, then evidence, then the decision in paragraph four | Decision first, reason second, background last if at all. |
-| Working shorthand: ticket numbers, hashes, file paths, flag names, labels invented during the work ("the P1 path", "Wave 9") | Plain words. Keep an identifier only if the reader must type, click or search it. |
+| Working shorthand: ticket numbers, hashes, paths you only read, flag names, labels invented during the work ("the P1 path", "Wave 9") | Plain words. Keep an identifier only if the reader must type, click or search it. |
 | Cheerleading: "OH!! It works!", ALL CAPS, celebrating sub-results | State the result and its number. |
 | Exaggerated wins: "fixed everything", "fully robust" | What was fixed and how it was verified. |
 | "Caveats I'd rather flag than let you discover later" and other narrated honesty | Just list the caveat. |
@@ -130,7 +130,7 @@ Replace the thought, not the word. A word is fine when the same sentence earns i
 
 ## 10. Model habits (as of December 2026; re-check after each release)
 
-Habits change between versions of the same model family, so treat these as things to look for, not ban lists. Multipliers are versus human writing, from Graphite's corpus study (September 2026) and other public reports.
+Habits change between versions of the same model family, so treat these as things to look for, not ban lists. Multipliers are versus human writing, from Graphite's corpus study (September 2026); treat any without a named source as leads to check.
 
 - **Gemini 4 Neon** (observed in the Gemini app, AI Studio and a long agent session, December 2026): em dashes at about 4.8 per 1,000 words (TrueStandard); about 800 words per answer against a 446 median across models (Artificial Analysis); Title Case `###` headings and 13 bold spans in a 250-word answer; "It's great that you..." and "I'd love to help!" openers; maps the options instead of picking one; ends with a question plus follow-up offers; cheerleading and self-praise in agent progress messages. Its strengths are worth copying: names the deciding variable first, compares in tables with a basis, labels measured versus projected numbers, states what is not done.
 - **Gemini 3.x:** "is not just a ..., it is" (153x), "incredibly" (18x), "absolutely essential" (32x), "ultimately this" (78x), "without sacrificing"; contractions nearly disappear; ends on "Would you like me to...".

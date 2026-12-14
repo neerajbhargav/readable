@@ -1,0 +1,12 @@
+{
+  "name": "readable",
+  "owner": { "name": "Neeraj Bhargav Rondla", "url": "https://github.com/neerajbhargav" },
+  "metadata": { "description": "Readable: a writing skill for AI that people can read." },
+  "plugins": [
+    {
+      "name": "readable",
+      "source": "./",
+      "description": "The answer first, sized to the question, nothing invented, no AI tells. Skill, every-reply output style and checker."
+    }
+  ]
+}

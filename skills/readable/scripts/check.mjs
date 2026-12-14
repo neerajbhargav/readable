@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// human-readable checker: flags AI-writing tells and layout problems in a reply or draft.
+// readable checker: flags AI-writing tells and layout problems in a reply or draft.
 // Findings are prompts to look, not orders. Review each in context; a clean score
 // only proves the surface is clean. Zero dependencies.
 //
@@ -27,6 +27,18 @@ if (unknown.length) { console.error(`unknown option: ${unknown.join(' ')}`); pro
 const asJson = args.includes('--json');
 const editMode = args.includes('--edit');
 const files = args.filter((a) => !a.startsWith('--'));
+if (files.length > 1) {
+  // one run per file, so line numbers stay right
+  const { spawnSync } = await import('node:child_process');
+  const flags = args.filter((a) => a.startsWith('--'));
+  let code = 0;
+  for (const f of files) {
+    if (!asJson) console.log(`\n== ${f}`);
+    const r = spawnSync(process.execPath, [process.argv[1], ...flags, f], { stdio: 'inherit' });
+    code = Math.max(code, r.status ?? 2);
+  }
+  process.exit(code);
+}
 let input;
 try {
   input = files.length ? files.map((f) => readFileSync(f, 'utf8')).join('\n\n') : readFileSync(0, 'utf8');
@@ -68,7 +80,7 @@ function scan(re, level, rule, msg, { tables = false } = {}) {
 if (inFence) add('info', 'unclosed-fence', 'Unclosed code fence; everything after it was skipped.', fenceOpenedAt + 1);
 if (!wordCount) {
   if (asJson) console.log(JSON.stringify({ summary: { words: 0 }, findings }, null, 2));
-  else console.log('human-readable check: no prose found');
+  else console.log('readable check: no prose found');
   process.exit(2);
 }
 
@@ -94,8 +106,7 @@ paras.forEach((p) => {
     add(soften('fix'), 'em-dash-cluster', `${n} dashes in one paragraph. Restructure with a comma, parentheses or a new sentence; don't swap in a colon or semicolon.`, p.line, p.text.split('\n').find((l) => /\u2014|\u2013|--/.test(l)));
   }
 });
-if (dashTotal === 1) add('info', 'em-dash', 'One em dash. Fine in someone else\'s text; in your own writing, prefer a comma, parentheses or a new sentence.', null);
-else if (dashTotal >= 2 && !clustered) add(soften('warn'), 'em-dash', `${dashTotal} em dashes across the text.`, null);
+if (dashTotal >= 1 && !clustered) add(soften('warn'), 'em-dash', `${dashTotal} em dash(es). Not allowed in your own writing: use a comma, parentheses or a new sentence. Checking someone else's text? Run with --edit.`, null);
 
 // ---------- other punctuation ----------
 scan(/(\u2192|\u2190|\u21d2|\s=>\s)/, 'info', 'arrow-in-prose', 'Arrow in prose. Write "to" or "then" (arrows are fine in tables and diagrams).');
@@ -105,7 +116,7 @@ scan(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{1F000}-\u{1F2FF}]/u, 'warn', 'emoj
 // ---------- openers and closers ----------
 const firstIdx = lines.findIndex((l) => l.trim());
 const firstLine = firstIdx >= 0 ? lines[firstIdx] : '';
-const OPENERS = /^\s*(#+\s*)?(great question|good question|excellent question|certainly|absolutely[,!.]|of course[,!.]|sure[,!.]|happy to help|i'd (be )?(love|happy) to|i hope (this|you)|it'?s great that|what a great|you'?re (absolutely )?right|thanks for (asking|sharing)|here'?s a (quick |brief )?(breakdown|look|rundown|summary|overview)|let me (explain|break|walk|start)|let'?s (dive|break|explore|unpack)|as an ai|in today'?s|in the (ever|fast)|when it comes to)/i;
+const OPENERS = /^\s*(#+\s*)?(great question|good question|excellent question|certainly[,!.]|absolutely[,!.]|of course[,!.]|sure[,!.]|happy to help|i'd (be )?(love|happy) to|i hope (this|you)|it'?s great that|what a great|you'?re (absolutely )?right[,!.]|thanks for (asking|sharing)|here'?s a (quick |brief )?(breakdown|look|rundown|summary|overview)|let me (explain|break|walk|start)|let'?s (dive|break|explore|unpack)|as an ai|in today'?s|in the (ever-(evolving|changing)|fast-paced)|when it comes to)/i;
 if (OPENERS.test(firstLine)) add('fix', 'opener', 'Warm-up opener. Start with the answer.', firstIdx + 1, firstLine);
 const nonEmpty = lines.map((l, i) => [l, i]).filter(([l]) => l.trim());
 const tailText = nonEmpty.slice(-3).map(([l]) => l).join(' ');
@@ -116,7 +127,7 @@ const MENU = /(would you like me to|want me to|i can also|if you'?d like,? i can
 const mm = tailText.match(MENU);
 if (mm) add('warn', 'follow-up-menu', 'Closing offer with options. Ask one question with one action, or none.', null, mm[0]);
 const lastLine = nonEmpty.length ? nonEmpty[nonEmpty.length - 1] : null;
-if (lastLine && /^\s*\**so:/i.test(lastLine[0])) add('info', 'so-closer', 'Ends on "So:". Keep it only if it combines parts the first sentence did not already say.', lastLine[1] + 1);
+if (lastLine && /^\s*\**so:/i.test(lastLine[0])) add('warn', 'so-closer', 'Ends on "So:". Delete it if it restates the first sentence; end on the pick, the flip condition or the first step.', lastLine[1] + 1);
 
 // ---------- phrases ----------
 const PHRASES = [
@@ -144,9 +155,11 @@ paras.forEach((p) => {
   if (hits.length >= 2) add(soften('warn'), 'buzzword-cluster', `${hits.length} buzzwords in one paragraph (${[...new Set(hits.map((h) => h.toLowerCase()))].join(', ')}). Keep technical senses; cut the rest or replace with the fact.`, p.line);
 });
 
-// ---------- ALL CAPS shouting: runs of 3+ caps words ----------
+// ---------- ALL CAPS shouting: runs of 3+ caps words (common acronyms don't count) ----------
+const ACRONYMS = new Set('API REST JSON HTTP HTTPS GET POST PUT PATCH DELETE SQL CSV URL URI HTML CSS CLI SDK AWS GCP LLM RAG MCP CI CD PR UI UX ID PDF YAML TOML JWT DNS TCP UDP SSH TLS SSL CPU GPU TPU RAM SSD AI ML NLP OS DB ORM CRUD SLA KPI ROI FAQ US UK EU NYC OK IDE CDN VPC IAM S3 EC2 RDS SSO OTP MFA PII GDPR HIPAA SOC'.split(' '));
 lines.forEach((l, i) => {
-  const runs = l.match(/\b[A-Z]{2,}\b(?:[\s,!']+\b[A-Z]{2,}\b){2,}/g) || [];
+  const runs = (l.match(/\b[A-Z]{2,}\b(?:[\s,!']+\b[A-Z]{2,}\b){2,}/g) || [])
+    .filter((r) => r.split(/[\s,!']+/).filter((w) => w && !ACRONYMS.has(w)).length >= 2);
   runs.forEach((r) => add('warn', 'all-caps', `"${r}" in caps. Shouting reads as hype.`, i + 1, l));
 });
 
@@ -160,9 +173,13 @@ headings.forEach(([l, i]) => {
 });
 const boldSpans = prose.match(/\*\*[^*\n]+\*\*/g) || [];
 if (wordCount >= 60 && boldSpans.length / wordCount > 1 / 30) add('warn', 'bold-density', `${boldSpans.length} bold spans in ${wordCount} words. When everything is bold, nothing stands out.`, null);
-boldSpans.forEach((b) => { if (b.split(/\s+/).length > 12) add('warn', 'bold-sentence', 'Whole sentence in bold. Bold the label or the one key fact.', null, b); });
+const firstIdx0 = lines.findIndex((l) => l.trim());
+const firstBold = (lines[firstIdx0] || '').match(/^\s*(\*\*[^*\n]+\*\*)\s*$/)?.[1];
+boldSpans.forEach((b) => { if (b !== firstBold && b.split(/\s+/).length > 12) add('warn', 'bold-sentence', 'Whole sentence in bold. Bold the label or the one key fact.', null, b); });
 if (wordCount < 300) {
   lines.forEach((l, i) => {
+    const next = rawLines.slice(i + 1).find((x) => x.trim()) || '';
+    if (i === firstIdx0 || /^\s*(```|~~~)/.test(next)) return; // status verdict, or a step title above its command
     if (/^\s*\*\*[^*]{3,60}\*\*\s*$/.test(l)) add('info', 'bold-pseudo-heading', 'Bold line on its own acting as a heading in a short reply. Put the label inline at the start of the paragraph.', i + 1, l);
   });
 }
@@ -191,7 +208,7 @@ const summary = { words: wordCount, sentences: lens.length, avgSentence: +avg.to
 if (asJson) {
   console.log(JSON.stringify({ summary, findings }, null, 2));
 } else {
-  console.log(`human-readable check${editMode ? ' (edit mode)' : ''}: score ${score}/100 | ${wordCount} words, ${lens.length} sentences (avg ${avg.toFixed(1)}), ${boldSpans.length} bold, ${headings.length} headings`);
+  console.log(`readable check${editMode ? ' (edit mode)' : ''}: score ${score}/100 | ${wordCount} words, ${lens.length} sentences (avg ${avg.toFixed(1)}), ${boldSpans.length} bold, ${headings.length} headings`);
   console.log(`fix ${counts.fix} | warn ${counts.warn} | info ${counts.info}`);
   for (const lvl of ['fix', 'warn', 'info']) {
     findings.filter((f) => f.level === lvl).forEach((f) => {

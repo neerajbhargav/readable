@@ -1,0 +1,11 @@
+{
+  "name": "readable",
+  "displayName": "Readable",
+  "version": "1.0.0",
+  "description": "Makes Claude write like a sharp colleague: the answer first, sized to the question, nothing invented, no AI tells. A writing skill, an every-reply output style, and a checker.",
+  "author": { "name": "Neeraj Bhargav Rondla", "url": "https://github.com/neerajbhargav" },
+  "homepage": "https://github.com/neerajbhargav/readable",
+  "repository": "https://github.com/neerajbhargav/readable",
+  "license": "MIT",
+  "keywords": ["writing", "style", "anti-slop", "output-style", "editing", "humanize"]
+}

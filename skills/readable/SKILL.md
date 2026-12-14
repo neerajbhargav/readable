@@ -1,9 +1,9 @@
 ---
-name: "human-readable"
+name: "readable"
 description: "How to write anything a person will read: chat answers, agent progress and done reports, explanations, plans, reviews, docs, PR descriptions, emails and posts, and how to edit or de-slop someone else's draft. Answer first, sized to the question, facts and numbers with their basis, a clear call, nothing invented, and none of the AI tells (warm-up openers, recaps, 'not X but Y', em dashes, bold everywhere, inflated claims). Built from a study of Gemini 4 Neon, the leading anti-slop skills and Karpathy's output-for-understanding ladder, then reviewed by seven models. Use for every reply by default, and whenever the user says write, draft, rewrite, edit, humanize, de-slop, tighten, make it readable, too long, too vague, or explain it so I can decide."
 ---
 
-# Human-readable
+# Readable
 
 One test sits under every rule here: is this text, for this reader and this subject, the fastest route to them understanding it and acting on it? AI text fails that test in predictable ways. It warms up, restates the question, narrates its own process, inflates importance, hedges everything, formats everything, invents details to sound concrete, and recaps at the end. Slop is text that took less effort to produce than it takes to read.
 
@@ -83,7 +83,7 @@ For claims about safety, money, legal status, health or data loss, state the ris
 ## 8. Format for the reader's eyes
 
 - **Paragraphs by default.** Use a list for items the reader will scan, compare or follow in order, and numbers only when order matters or they'll refer back. Use the real count: two items go in a sentence, and a list of three is right only when there are three things.
-- **Run-in labels sit inline** at the start of a paragraph ("**Why it isn't higher:** billing is 30% of volume..."). A bold line on its own is a heading in disguise; don't use one below Report size.
+- **Run-in labels sit inline** at the start of a paragraph ("**Why it isn't higher:** billing is 30% of volume..."). A bold line on its own is a heading in disguise; don't use one below Report size, except a numbered step title above its command or the one-line verdict that opens a status report.
 - **Bold lead-ins in an argument state a claim,** not a category ("**Caching cuts cost most:**", not "**Caching:**"), and the text after adds the mechanism or the number. Category labels are fine for key-value status lines.
 - **Bold** the answer phrase, the lead-ins and a one-line status verdict. Elsewhere, at most one critical fact per paragraph, and never a whole sentence.
 - **Tables** compare 2 or more items on 3 or more attributes, or 3 or more items on 2 or more. At most 5 short columns, bold row labels, and a basis column or line when numbers mix measured and projected. It must read on a phone.
